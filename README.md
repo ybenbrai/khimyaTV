@@ -82,6 +82,10 @@ Each source can be switched on or off in **Settings → Playlists**. Streams com
 
 You need a computer (macOS, Linux or Windows) on the **same network** as the TV.
 
+> **Quickest way:** skip building. Download **KhimyaTV-1.0.apk** from the
+> [latest release](https://github.com/ybenbrai/khimyaTV/releases/latest), do step 1 below,
+> then run `adb connect <TV_IP>:5555` and `adb install -r KhimyaTV-1.0.apk`.
+
 ### 1. Prepare the TV (one time)
 
 1. On the TV: **Settings → System → About**, then click **Android TV OS build** 7 times until it says *"You are now a developer"*.
