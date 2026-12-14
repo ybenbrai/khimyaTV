@@ -147,6 +147,7 @@ fun SettingsScreen(model: AppModel) {
         item("numbers") { ToggleRow(t.showNumbers, t.showNumbersSub, s.showNumbers) { model.update { it.copy(showNumbers = !it.showNumbers) } } }
         item("flags") { ToggleRow(t.showFlags, t.showFlagsSub, s.showFlags) { model.update { it.copy(showFlags = !it.showFlags) } } }
         item("clock") { ToggleRow(t.showClock, t.showClockSub, s.showClock) { model.update { it.copy(showClock = !it.showClock) } } }
+        item("guide") { ToggleRow(t.showGuide, t.showGuideSub, s.showGuide) { model.update { it.copy(showGuide = !it.showGuide) } } }
 
         // ---------------------------------------------------- Home screen
         header(t.secHome)

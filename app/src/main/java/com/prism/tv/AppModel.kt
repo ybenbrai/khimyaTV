@@ -67,6 +67,28 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var sleepAt by mutableStateOf<Long?>(null); private set
     var sleepMinutes by mutableStateOf(0); private set
 
+    val epg = com.prism.tv.data.EpgRepo(app, repo.http)
+    /** Bumped whenever new guide data arrives, so now/next text recomposes. */
+    var epgTick by mutableStateOf(0); private set
+
+    fun loadGuide(c: Channel) {
+        if (!settings.showGuide) return
+        viewModelScope.launch { if (epg.ensure(c, library.all)) epgTick++ }
+    }
+
+    /** The channel watched before the current one, if any. */
+    fun previousChannel(): Channel? {
+        val cur = session?.channel?.key
+        return recents.firstOrNull { it != cur }?.let { library.byKey[it] }
+    }
+
+    fun playPrevious() {
+        val prev = previousChannel() ?: run { toast = t.noPrevious; return }
+        val s = session
+        val i = s?.playlist?.channels?.indexOfFirst { it.key == prev.key } ?: -1
+        if (s != null && i >= 0) jumpTo(i) else play(Playlist(t.recent, listOf(prev)), 0)
+    }
+
     private var scanJob: Job? = null
     private var didAutoplay = false
 

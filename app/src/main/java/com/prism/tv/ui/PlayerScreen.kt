@@ -94,6 +94,7 @@ private const val DEFAULT_UA = "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/
 fun PlayerScreen(model: AppModel) {
     val session = model.session ?: return
     val channel = session.channel
+    LaunchedEffect(channel.key) { model.loadGuide(channel) }
     val settings = model.settings
     val context = LocalContext.current
     val accent = LocalAccent.current
@@ -197,7 +198,9 @@ fun PlayerScreen(model: AppModel) {
         if (digits.isEmpty()) return@LaunchedEffect
         delay(1500)
         val n = digits.toIntOrNull()
+        val lone0 = digits == "0"
         digits = ""
+        if (lone0) { skips = 0; model.playPrevious(); poke(); return@LaunchedEffect }
         val all = model.library.all
         if (n != null && n in 1..all.size) {
             model.play(Playlist(t.allChannels, all), n - 1); poke()
@@ -251,7 +254,7 @@ fun PlayerScreen(model: AppModel) {
                     }
                     NativeKeyEvent.KEYCODE_MENU, NativeKeyEvent.KEYCODE_BOOKMARK -> { model.toggleFavorite(channel); poke(); true }
                     NativeKeyEvent.KEYCODE_INFO, NativeKeyEvent.KEYCODE_GUIDE -> { showList = true; true }
-                    NativeKeyEvent.KEYCODE_LAST_CHANNEL -> { model.recents.getOrNull(1)?.let { k -> model.library.byKey[k] }?.let { model.play(Playlist(t.recent, listOf(it)), 0) }; true }
+                    NativeKeyEvent.KEYCODE_LAST_CHANNEL -> { skips = 0; model.playPrevious(); poke(); true }
                     in NativeKeyEvent.KEYCODE_0..NativeKeyEvent.KEYCODE_9 -> {
                         if (digits.length < 5) digits += (code - NativeKeyEvent.KEYCODE_0).toString(); true
                     }
@@ -376,13 +379,14 @@ private fun InfoBar(model: AppModel, c: Channel, listTitle: String, index: Int, 
                     if (height > 0) Pill(heightLabel(height), accent.copy(alpha = 0.45f))
                     LiveBadge(status)
                 }
+                NowNext(model, c)
             }
             Column(horizontalAlignment = Alignment.End) {
                 if (model.settings.showClock) Clock(22)
                 Text(listTitle, color = C.dim, fontSize = 13.sp, maxLines = 1)
                 Text("${index + 1} / $total", color = C.text, fontSize = 15.sp)
                 Spacer(Modifier.height(10.dp))
-                Text(t.playerHints + if (canPickQuality) (if (t.rtl) "   ◀ " else "   ▶ ") + t.qualityMenu else "", color = C.faint, fontSize = 12.sp)
+                Text(t.playerHints + "   " + t.prevHint + if (canPickQuality) (if (t.rtl) "   ◀ " else "   ▶ ") + t.qualityMenu else "", color = C.faint, fontSize = 12.sp)
             }
         }
     }
@@ -394,6 +398,7 @@ private fun ChannelListPanel(model: AppModel, playlist: Playlist, current: Int, 
     val t = LocalStrings.current
     val closeKey = if (t.rtl) NativeKeyEvent.KEYCODE_DPAD_LEFT else NativeKeyEvent.KEYCODE_DPAD_RIGHT
     val state = rememberLazyListState(initialFirstVisibleItemIndex = (current - 4).coerceAtLeast(0))
+    val minute = com.prism.tv.ui.rememberMinuteTick()
     val fr = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(80); runCatching { fr.requestFocus() } }
     Column(
@@ -427,7 +432,11 @@ private fun ChannelListPanel(model: AppModel, playlist: Playlist, current: Int, 
                         Text("${i + 1}", fontSize = 12.sp, modifier = Modifier.width(36.dp))
                         ChannelLogo(c, Modifier.size(width = 64.dp, height = 36.dp).clip(RoundedCornerShape(6.dp)), textSize = 12)
                         Spacer(Modifier.width(12.dp))
-                        Text(c.name, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Column(Modifier.weight(1f)) {
+                            Text(c.name, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            val now = remember(model.epgTick, c.key, minute) { model.epg.now(c).first }
+                            if (now != null) Text(now.title, fontSize = 11.sp, color = C.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                         if (model.isFavorite(c)) Text("★", color = C.gold, fontSize = 14.sp)
                         if (c.key in model.broken) Text("  ⚠", color = C.danger, fontSize = 12.sp)
                     }
@@ -570,5 +579,48 @@ private fun LiveBadge(status: LiveStatus) {
         )
         Spacer(Modifier.width(6.dp))
         Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = t.spacing(1f))
+    }
+}
+
+
+// ---------------------------------------------------------------- TV guide (now / next)
+
+@Composable
+fun rememberMinuteTick(): Long {
+    var m by remember { mutableStateOf(System.currentTimeMillis() / 60_000) }
+    LaunchedEffect(Unit) { while (true) { delay(60_000 - System.currentTimeMillis() % 60_000); m = System.currentTimeMillis() / 60_000 } }
+    return m
+}
+
+@Composable
+private fun NowNext(model: AppModel, c: Channel) {
+    if (!model.settings.showGuide) return
+    val t = LocalStrings.current
+    val accent = LocalAccent.current
+    val minute = rememberMinuteTick()
+    val (now, next) = remember(model.epgTick, c.key, minute) { model.epg.now(c) }
+    if (now == null && next == null) return
+    val fmt = remember { java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()) }
+    Spacer(Modifier.height(12.dp))
+    if (now != null) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(t.epgNow.uppercase(), color = accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.width(10.dp))
+            Text(now.title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            Spacer(Modifier.width(10.dp))
+            Text("${fmt.format(now.start)} – ${fmt.format(now.stop)}", color = C.dim, fontSize = 13.sp)
+        }
+        val frac = ((System.currentTimeMillis() - now.start).toFloat() / (now.stop - now.start)).coerceIn(0f, 1f)
+        Box(Modifier.padding(top = 6.dp).width(420.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.18f))) {
+            Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(accent))
+        }
+    }
+    if (next != null) {
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(t.epgNext.uppercase(), color = C.faint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.width(10.dp))
+            Text("${fmt.format(next.start)}  ${next.title}", color = C.dim, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }

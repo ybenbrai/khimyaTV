@@ -63,6 +63,7 @@ data class Settings(
     val showNumbers: Boolean = true,
     val showFlags: Boolean = true,
     val showClock: Boolean = true,
+    val showGuide: Boolean = true,
     val rowContinue: Boolean = true,
     val rowFavorites: Boolean = true,
     val rowCountry: Boolean = true,
@@ -103,6 +104,7 @@ class Prefs(context: Context) {
             showNumbers = sp.getBoolean("numbers", d.showNumbers),
             showFlags = sp.getBoolean("flags", d.showFlags),
             showClock = sp.getBoolean("clock", d.showClock),
+            showGuide = sp.getBoolean("guide", d.showGuide),
             rowContinue = sp.getBoolean("rowContinue", d.rowContinue),
             rowFavorites = sp.getBoolean("rowFavorites", d.rowFavorites),
             rowCountry = sp.getBoolean("rowCountry", d.rowCountry),
@@ -137,6 +139,7 @@ class Prefs(context: Context) {
             .putBoolean("numbers", s.showNumbers)
             .putBoolean("flags", s.showFlags)
             .putBoolean("clock", s.showClock)
+            .putBoolean("guide", s.showGuide)
             .putBoolean("rowContinue", s.rowContinue)
             .putBoolean("rowFavorites", s.rowFavorites)
             .putBoolean("rowCountry", s.rowCountry)
