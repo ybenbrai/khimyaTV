@@ -43,6 +43,7 @@
 - **Home screen** with *Continue watching*, *Favorites*, *Popular in my country* and category rows.
 - **Search** across channel names, categories and countries.
 - **Favorites** (hold OK) and **recently watched**.
+- **TV guide:** *Now* (with a progress bar) and *Next* in the player, and the current programme under each channel in the ◀ list. Uses free XMLTV guides ([epgshare01](https://epgshare01.online), [epg.pw](https://epg.pw)) matched by channel name. Covers the major channels of France, Belgium, the UK, Switzerland, Ireland, the US, Canada, Russia, Al Jazeera / beIN and more. Can be switched off in Settings.
 - **Player:** zap with ▲/▼, a channel list on ◀, type a channel number, a LIVE status badge (red = live, amber = connecting, grey = offline).
 - **Video quality:** *Best available* (up to 4K), *Auto* or *Data saver* (720p), plus an in‑player ▶ menu listing the resolutions each stream offers.
 - **Offline channel scanner:** tests every stream and hides the dead ones. Broken channels can be skipped automatically while zapping.
@@ -183,6 +184,7 @@ The side menu and the category/country lists **only open when you press OK**, so
 | OK | Show channel info |
 | Hold OK / Menu | Add or remove a favorite |
 | 0–9 | Type a channel number to jump to it |
+| 0 (alone) | Back to the previous channel |
 | Back | Hide the info bar, then leave the player |
 
 In Arabic and Darija the layout is mirrored, so ◀ and ▶ swap roles.
