@@ -28,7 +28,10 @@ data class Programme(val start: Long, val stop: Long, val title: String)
  * channels we actually have, in a ~1 day window, are kept. The result is cached on disk.
  */
 class EpgRepo(context: Context, private val http: OkHttpClient) {
-    private val dir = File(context.filesDir, "epg").apply { mkdirs() }
+    private val dir = File(context.filesDir, "epg").apply {
+        mkdirs()
+        listFiles()?.filter { !it.name.endsWith(".v3.bin") }?.forEach { it.delete() } // older formats
+    }
     /** channel key -> programmes, sorted by start. */
     private val guide = ConcurrentHashMap<String, List<Programme>>()
     private val loaded = ConcurrentHashMap<String, Long>()
@@ -60,7 +63,7 @@ class EpgRepo(context: Context, private val http: OkHttpClient) {
         changed
     }
 
-    private fun cacheFile(url: String) = File(dir, url.hashCode().toUInt().toString(16) + ".bin")
+    private fun cacheFile(url: String) = File(dir, url.hashCode().toUInt().toString(16) + ".v3.bin")
 
     private fun load(url: String, library: List<Channel>): Boolean {
         val f = cacheFile(url)
@@ -74,7 +77,9 @@ class EpgRepo(context: Context, private val http: OkHttpClient) {
 
         val t0 = now
         val req = Request.Builder().url(url).header("User-Agent", "KhimyaTV/1.0").build()
-        val out = HashMap<String, MutableList<Programme>>()
+        // key -> guide channel id -> programmes. Guides often list one channel twice (e.g. two
+        // "France 2" feeds with different time zones), so feeds are never mixed: the fullest wins.
+        val perFeed = HashMap<String, HashMap<String, MutableList<Programme>>>()
         http.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) { loaded[url] = now; return false }
             val raw = resp.body!!.byteStream().buffered(64 * 1024)
@@ -83,11 +88,14 @@ class EpgRepo(context: Context, private val http: OkHttpClient) {
             p.setInput(input, "UTF-8")
             val idToKeys = HashMap<String, List<String>>()
             val fmt = SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US)
+            // epg.pw writes China time (UTC+8) but labels it +0000
+            val shift = if (url.startsWith(PW)) -8 * 3600_000L else 0L
             val from = now - 3 * 3600_000L
             val until = now + 30 * 3600_000L
             var curId: String? = null
             var names = ArrayList<String>()
             var progKeys: List<String>? = null
+            var progId = ""
             var pStart = 0L; var pStop = 0L
             var ev = p.eventType
             while (ev != XmlPullParser.END_DOCUMENT) {
@@ -95,16 +103,21 @@ class EpgRepo(context: Context, private val http: OkHttpClient) {
                     "channel" -> { curId = p.getAttributeValue(null, "id"); names = ArrayList() }
                     "display-name" -> if (curId != null) names += p.nextText()
                     "programme" -> {
-                        progKeys = idToKeys[p.getAttributeValue(null, "channel")]
+                        progId = p.getAttributeValue(null, "channel") ?: ""
+                        progKeys = idToKeys[progId]
                         if (progKeys != null) {
-                            pStart = parseTime(fmt, p.getAttributeValue(null, "start"))
-                            pStop = parseTime(fmt, p.getAttributeValue(null, "stop"))
+                            val rs = p.getAttributeValue(null, "start")
+                            val fix = if (shift != 0L && rs?.trim()?.endsWith("+0000") == true) shift else 0L
+                            pStart = parseTime(fmt, rs) + fix
+                            pStop = parseTime(fmt, p.getAttributeValue(null, "stop")) + fix
                             if (pStop < from || pStart > until || pStop <= pStart) progKeys = null
                         }
                     }
                     "title" -> progKeys?.let { keys ->
                         val title = p.nextText().trim()
-                        if (title.isNotEmpty()) keys.forEach { out.getOrPut(it) { ArrayList() } += Programme(pStart, pStop, title) }
+                        if (title.isNotEmpty()) keys.forEach {
+                            perFeed.getOrPut(it) { HashMap(2) }.getOrPut(progId) { ArrayList() } += Programme(pStart, pStop, title)
+                        }
                         progKeys = null // first title only
                     }
                 } else if (ev == XmlPullParser.END_TAG && p.name == "channel") {
@@ -119,7 +132,12 @@ class EpgRepo(context: Context, private val http: OkHttpClient) {
                 ev = p.next()
             }
         }
-        out.values.forEach { v -> v.sortBy { it.start } }
+        val out = HashMap<String, List<Programme>>(perFeed.size * 2)
+        // epgshare01's secondary copies have ".." in the id and are often an hour off: use them last
+        perFeed.forEach { (k, feeds) ->
+            out[k] = feeds.entries.maxWith(compareBy<Map.Entry<String, MutableList<Programme>>> { !it.key.contains("..") }.thenBy { it.value.size })
+                .value.sortedBy { it.start }
+        }
         out.forEach { (k, v) -> keepBest(k, v) }
         writeCache(f, out)
         loaded[url] = now
@@ -163,7 +181,7 @@ class EpgRepo(context: Context, private val http: OkHttpClient) {
 
         fun urlsFor(c: Channel): List<String> = buildList {
             when (c.country) {
-                "FR" -> { add("${SHARE}FR1.xml.gz"); add("${PW}FR.xml.gz") }
+                "FR" -> add("${SHARE}FR1.xml.gz")
                 "BE" -> add("${SHARE}BE2.xml.gz")
                 "CH" -> add("${SHARE}CH1.xml.gz")
                 "GB", "UK" -> add("${SHARE}UK1.xml.gz")

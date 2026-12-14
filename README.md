@@ -57,13 +57,15 @@
 | | |
 |---|---|
 | ![Splash](docs/screenshots/splash.jpg) | ![Home](docs/screenshots/home.jpg) |
-| Animated loading screen | Home: continue watching, your country, categories |
+| Animated loading screen | Home: continue watching, popular in your country, categories |
 | ![Categories](docs/screenshots/categories.jpg) | ![Countries](docs/screenshots/countries.jpg) |
 | Categories | Countries |
 | ![Settings](docs/screenshots/settings.jpg) | ![Appearance](docs/screenshots/settings_appearance.jpg) |
 | Settings: languages | Settings: appearance & home screen |
 | ![Playback](docs/screenshots/settings_playback.jpg) | ![Arabic](docs/screenshots/home_arabic.jpg) |
 | Settings: playback & content | Arabic interface (right‑to‑left) |
+| ![TV guide](docs/screenshots/guide.jpg) | |
+| TV guide: now / next in the player and the channel list | |
 
 ## Where the channels come from
 
@@ -83,9 +85,9 @@ Each source can be switched on or off in **Settings → Playlists**. Streams com
 
 You need a computer (macOS, Linux or Windows) on the **same network** as the TV.
 
-> **Quickest way:** skip building. Download **KhimyaTV-1.0.apk** from the
+> **Quickest way:** skip building. Download **KhimyaTV.apk** from the
 > [latest release](https://github.com/ybenbrai/khimyaTV/releases/latest), do step 1 below,
-> then run `adb connect <TV_IP>:5555` and `adb install -r KhimyaTV-1.0.apk`.
+> then run `adb connect <TV_IP>:5555` and `adb install -r KhimyaTV.apk`.
 
 ### 1. Prepare the TV (one time)
 
