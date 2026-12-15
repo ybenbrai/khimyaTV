@@ -51,6 +51,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
@@ -219,14 +220,29 @@ fun PlayerScreen(model: AppModel) {
     BackHandler { onBack() }
 
     val rootFocus = remember { FocusRequester() }
-    LaunchedEffect(panelOpen) { if (!panelOpen) runCatching { rootFocus.requestFocus() } }
+    var rootFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(panelOpen) {
+        if (!panelOpen) repeat(20) {
+            if (rootFocused) return@LaunchedEffect
+            runCatching { rootFocus.requestFocus() }
+            delay(60)
+        }
+    }
 
     Box(
         Modifier.fillMaxSize().background(Color.Black)
             .focusRequester(rootFocus)
+            .onFocusChanged { rootFocused = it.isFocused }
             .onKeyEvent { ev ->
-                if (panelOpen) return@onKeyEvent false
                 val code = ev.key.nativeKeyCode
+                if (panelOpen) {
+                    // a panel is open but didn't get focus: let the remote close it instead of doing nothing
+                    // (Back acts on key-up like everywhere else; ◀ ▶ on key-down so the key-up that opened the panel can't close it)
+                    val close = if (code == NativeKeyEvent.KEYCODE_BACK) ev.type == KeyEventType.KeyUp
+                        else ev.type == KeyEventType.KeyDown && (code == NativeKeyEvent.KEYCODE_DPAD_LEFT || code == NativeKeyEvent.KEYCODE_DPAD_RIGHT)
+                    if (close) { showList = false; showQuality = false }
+                    return@onKeyEvent true
+                }
                 if (code == NativeKeyEvent.KEYCODE_BACK) {
                     if (ev.type == KeyEventType.KeyUp) onBack()
                     return@onKeyEvent true
@@ -328,7 +344,7 @@ fun PlayerScreen(model: AppModel) {
             visible = showQuality, enter = slideInHorizontally { it } + fadeIn(), exit = slideOutHorizontally { it } + fadeOut(),
             modifier = Modifier.align(Alignment.CenterEnd),
         ) {
-            QualityPanel(qualities, pickedHeight, onClose = { showQuality = false }) { opt ->
+            QualityPanel(qualities, pickedHeight, open = showQuality, onClose = { showQuality = false }) { opt ->
                 pickedHeight = opt?.height ?: 0
                 player.trackSelectionParameters = if (opt == null) {
                     qualityParams(player.trackSelectionParameters.buildUpon().clearOverridesOfType(MC.TRACK_TYPE_VIDEO).build(), settings.quality)
@@ -346,7 +362,7 @@ fun PlayerScreen(model: AppModel) {
             visible = showList, enter = slideInHorizontally { -it } + fadeIn(), exit = slideOutHorizontally { -it } + fadeOut(),
             modifier = Modifier.align(Alignment.CenterStart),
         ) {
-            ChannelListPanel(model, session.playlist, session.index, onClose = { showList = false }) { i -> skips = 0; model.jumpTo(i); showList = false; poke() }
+            ChannelListPanel(model, session.playlist, session.index, open = showList, onClose = { showList = false }) { i -> skips = 0; model.jumpTo(i); showList = false; poke() }
         }
     }
 }
@@ -394,16 +410,19 @@ private fun InfoBar(model: AppModel, c: Channel, listTitle: String, index: Int, 
 
 @kotlin.OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun ChannelListPanel(model: AppModel, playlist: Playlist, current: Int, onClose: () -> Unit, onPick: (Int) -> Unit) {
+private fun ChannelListPanel(model: AppModel, playlist: Playlist, current: Int, open: Boolean, onClose: () -> Unit, onPick: (Int) -> Unit) {
     val t = LocalStrings.current
-    val closeKey = if (t.rtl) NativeKeyEvent.KEYCODE_DPAD_LEFT else NativeKeyEvent.KEYCODE_DPAD_RIGHT
     val state = rememberLazyListState(initialFirstVisibleItemIndex = (current - 4).coerceAtLeast(0))
     val minute = com.prism.tv.ui.rememberMinuteTick()
     val fr = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(80); runCatching { fr.requestFocus() } }
+    var inside by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        repeat(25) { delay(60); if (inside) return@LaunchedEffect; runCatching { fr.requestFocus() } }
+    }
     Column(
         Modifier.width(420.dp).fillMaxHeight()
-            .focusProperties { exit = { FocusRequester.Cancel } }
+            .focusProperties { exit = { if (open) FocusRequester.Cancel else FocusRequester.Default } }
+            .onFocusChanged { inside = it.hasFocus }
             .focusGroup()
             .onPreviewKeyEvent {
                 val k = it.key.nativeKeyCode
@@ -411,7 +430,7 @@ private fun ChannelListPanel(model: AppModel, playlist: Playlist, current: Int, 
                     if (it.type == KeyEventType.KeyUp) onClose()
                     true
                 } else if (k == NativeKeyEvent.KEYCODE_DPAD_RIGHT || k == NativeKeyEvent.KEYCODE_DPAD_LEFT) {
-                    if (it.type == KeyEventType.KeyDown && k == closeKey) onClose()
+                    if (it.type == KeyEventType.KeyDown) onClose()
                     true
                 } else false
             }
@@ -511,14 +530,18 @@ private fun qualityParams(p: TrackSelectionParameters, q: VideoQuality): TrackSe
 
 @kotlin.OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun QualityPanel(options: List<VideoOption>, picked: Int, onClose: () -> Unit, onPick: (VideoOption?) -> Unit) {
+private fun QualityPanel(options: List<VideoOption>, picked: Int, open: Boolean, onClose: () -> Unit, onPick: (VideoOption?) -> Unit) {
     val t = LocalStrings.current
     val fr = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(80); runCatching { fr.requestFocus() } }
+    var inside by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        repeat(25) { delay(60); if (inside) return@LaunchedEffect; runCatching { fr.requestFocus() } }
+    }
     val closeKey = if (t.rtl) NativeKeyEvent.KEYCODE_DPAD_RIGHT else NativeKeyEvent.KEYCODE_DPAD_LEFT
     Column(
         Modifier.width(320.dp).fillMaxHeight()
-            .focusProperties { exit = { FocusRequester.Cancel } }
+            .focusProperties { exit = { if (open) FocusRequester.Cancel else FocusRequester.Default } }
+            .onFocusChanged { inside = it.hasFocus }
             .focusGroup()
             .onPreviewKeyEvent {
                 val k = it.key.nativeKeyCode
