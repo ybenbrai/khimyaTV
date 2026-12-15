@@ -129,7 +129,7 @@ fun appLangName(l: AppLang) = when (l) {
 internal object Defs {
     val EN = Strings(
         lang = AppLang.EN,
-        videoQuality = "Video quality", qualityLabel = { when (it) { VideoQuality.AUTO -> "Auto (adapts to connection)"; VideoQuality.BEST -> "Best available (up to 4K)"; VideoQuality.SAVER -> "Data saver (720p max)" } },
+        videoQuality = "Video quality", qualityLabel = { when (it) { VideoQuality.AUTO -> "Auto (adapts to connection)"; VideoQuality.BEST -> "Best (up to 4K, steps down if slow)"; VideoQuality.SAVER -> "Data saver (720p max)" } },
         qualityMenu = "Quality", qualityAuto = "Auto",
         home = "Home", search = "Search", favorites = "Favorites", recent = "Recent", allChannels = "All channels",
         categories = "Categories", countries = "Countries", sources = "Sources", settings = "Settings",
@@ -195,14 +195,14 @@ internal object Defs {
         clearFavs = "Clear favorites", clearFavsSub = { "$it favorites" },
         confirmClearHistory = "Clear your watch history?", confirmClearFavs = "Remove all favorites?",
         confirmRemovePlaylist = { "Remove playlist “$it”?" }, yes = "Yes", cancel = "Cancel",
-        about = "Khimya TV 1.0 — plays only free, publicly available streams (iptv-org, Free-TV and free ad-supported services). Khimya TV doesn't host any content.",
+        about = "Khimya TV 1.2 — plays only free, publicly available streams (iptv-org, Free-TV and free ad-supported services). Khimya TV doesn't host any content.",
         addTitle = "Add M3U playlist", addWarn = "Only add playlists you have the right to watch.", nameField = "Name", urlField = "Playlist URL", add = "Add playlist",
         categoryNames = emptyMap(),
     )
 
     val FR = Strings(
         lang = AppLang.FR,
-        videoQuality = "Qualité vidéo", qualityLabel = { when (it) { VideoQuality.AUTO -> "Auto (selon la connexion)"; VideoQuality.BEST -> "Meilleure possible (jusqu'à 4K)"; VideoQuality.SAVER -> "Économie (720p max)" } },
+        videoQuality = "Qualité vidéo", qualityLabel = { when (it) { VideoQuality.AUTO -> "Auto (selon la connexion)"; VideoQuality.BEST -> "Meilleure (jusqu'à 4K, baisse si lent)"; VideoQuality.SAVER -> "Économie (720p max)" } },
         qualityMenu = "Qualité", qualityAuto = "Auto",
         home = "Accueil", search = "Recherche", favorites = "Favoris", recent = "Récents", allChannels = "Toutes les chaînes",
         categories = "Catégories", countries = "Pays", sources = "Sources", settings = "Paramètres",
@@ -268,14 +268,14 @@ internal object Defs {
         clearFavs = "Effacer les favoris", clearFavsSub = { "$it favoris" },
         confirmClearHistory = "Effacer l'historique ?", confirmClearFavs = "Retirer tous les favoris ?",
         confirmRemovePlaylist = { "Retirer la liste « $it » ?" }, yes = "Oui", cancel = "Annuler",
-        about = "Khimya TV 1.0 — lit uniquement des flux gratuits et publics (iptv-org, Free-TV et services gratuits financés par la pub). Khimya TV n'héberge aucun contenu.",
+        about = "Khimya TV 1.2 — lit uniquement des flux gratuits et publics (iptv-org, Free-TV et services gratuits financés par la pub). Khimya TV n'héberge aucun contenu.",
         addTitle = "Ajouter une liste M3U", addWarn = "N'ajoutez que des listes que vous avez le droit de regarder.", nameField = "Nom", urlField = "URL de la liste", add = "Ajouter",
         categoryNames = catsFr,
     )
 
     val AR = Strings(
         lang = AppLang.AR,
-        videoQuality = "جودة الفيديو", qualityLabel = { when (it) { VideoQuality.AUTO -> "تلقائي (حسب الاتصال)"; VideoQuality.BEST -> "أفضل جودة متاحة (حتى 4K)"; VideoQuality.SAVER -> "توفير البيانات (720p كحد أقصى)" } },
+        videoQuality = "جودة الفيديو", qualityLabel = { when (it) { VideoQuality.AUTO -> "تلقائي (حسب الاتصال)"; VideoQuality.BEST -> "أفضل جودة (حتى 4K، تنخفض إذا ضعف الاتصال)"; VideoQuality.SAVER -> "توفير البيانات (720p كحد أقصى)" } },
         qualityMenu = "الجودة", qualityAuto = "تلقائي",
         home = "الرئيسية", search = "بحث", favorites = "المفضلة", recent = "شوهد مؤخراً", allChannels = "كل القنوات",
         categories = "الفئات", countries = "الدول", sources = "المصادر", settings = "الإعدادات",
@@ -341,14 +341,14 @@ internal object Defs {
         clearFavs = "مسح المفضلة", clearFavsSub = { "$it في المفضلة" },
         confirmClearHistory = "مسح سجل المشاهدة؟", confirmClearFavs = "حذف كل المفضلة؟",
         confirmRemovePlaylist = { "حذف القائمة «$it»؟" }, yes = "نعم", cancel = "إلغاء",
-        about = "Khimya TV 1.0 — يشغّل فقط البث المجاني والمتاح للعموم (iptv-org و Free-TV وخدمات مجانية مدعومة بالإعلانات). لا يستضيف التطبيق أي محتوى.",
+        about = "Khimya TV 1.2 — يشغّل فقط البث المجاني والمتاح للعموم (iptv-org و Free-TV وخدمات مجانية مدعومة بالإعلانات). لا يستضيف التطبيق أي محتوى.",
         addTitle = "إضافة قائمة M3U", addWarn = "أضف فقط القوائم التي يحق لك مشاهدتها.", nameField = "الاسم", urlField = "رابط القائمة", add = "إضافة",
         categoryNames = catsAr,
     )
 
     val DARIJA = Strings(
         lang = AppLang.DARIJA,
-        videoQuality = "الكواليتي ديال الفيديو", qualityLabel = { when (it) { VideoQuality.AUTO -> "أوتوماتيك (على حساب الكونيكسيون)"; VideoQuality.BEST -> "أحسن كواليتي (حتى 4K)"; VideoQuality.SAVER -> "قتصد الانترنيت (720p ماكس)" } },
+        videoQuality = "الكواليتي ديال الفيديو", qualityLabel = { when (it) { VideoQuality.AUTO -> "أوتوماتيك (على حساب الكونيكسيون)"; VideoQuality.BEST -> "أحسن كواليتي (حتى 4K، كتنقص إلا ضعاف الكونيكسيون)"; VideoQuality.SAVER -> "قتصد الانترنيت (720p ماكس)" } },
         qualityMenu = "الكواليتي", qualityAuto = "أوتوماتيك",
         home = "الدار", search = "قلّب", favorites = "اللي عجبوني", recent = "اللي تفرجت فيهم", allChannels = "كاع القنوات",
         categories = "الأنواع", countries = "البلدان", sources = "المصادر", settings = "الريگلاج",
@@ -414,7 +414,7 @@ internal object Defs {
         clearFavs = "مسح المفضلة", clearFavsSub = { "$it ف المفضلة" },
         confirmClearHistory = "نمسحو التاريخ؟", confirmClearFavs = "نحيدو كاع المفضلة؟",
         confirmRemovePlaylist = { "نحيدو الليستة «$it»؟" }, yes = "إيه", cancel = "لا، رجع",
-        about = "Khimya TV 1.0 — كيشغل غير البث الفابور اللي متاح للعموم (iptv-org و Free-TV وخدمات فابور بالإشهار). التطبيق ما كيخبّي حتى محتوى عندو.",
+        about = "Khimya TV 1.2 — كيشغل غير البث الفابور اللي متاح للعموم (iptv-org و Free-TV وخدمات فابور بالإشهار). التطبيق ما كيخبّي حتى محتوى عندو.",
         addTitle = "زيد ليستة M3U", addWarn = "زيد غير الليستات اللي عندك الحق تتفرج فيهم.", nameField = "السمية", urlField = "رابط الليستة", add = "زيد",
         categoryNames = catsDarija,
     )

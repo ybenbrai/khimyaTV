@@ -75,6 +75,9 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.trackselection.AdaptiveTrackSelection
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -108,8 +111,21 @@ fun PlayerScreen(model: AppModel) {
         val load = DefaultLoadControl.Builder()
             .setBufferDurationsMs(settings.buffer.minMs, settings.buffer.maxMs, settings.buffer.playMs, settings.buffer.playMs * 2)
             .build()
+        // Quality follows the connection both ways: drops when the network slows, climbs back when it recovers.
+        // "Best" starts from the top quality (high initial estimate) instead of ramping up from low.
+        val meter = DefaultBandwidthMeter.Builder(context)
+            .apply { if (settings.quality == VideoQuality.BEST) setInitialBitrateEstimate(50_000_000L) }
+            .build()
+        val adaptive = AdaptiveTrackSelection.Factory(
+            /* minDurationForQualityIncreaseMs = */ 5_000,
+            /* maxDurationForQualityDecreaseMs = */ 25_000,
+            /* minDurationToRetainAfterDiscardMs = */ 25_000,
+            /* bandwidthFraction = */ 0.75f,
+        )
         ExoPlayer.Builder(context, DefaultRenderersFactory(context).setEnableDecoderFallback(true))
             .setLoadControl(load)
+            .setBandwidthMeter(meter)
+            .setTrackSelector(DefaultTrackSelector(context, adaptive))
             .build().apply {
                 playWhenReady = true
                 trackSelectionParameters = qualityParams(trackSelectionParameters, settings.quality)
@@ -524,7 +540,7 @@ fun heightLabel(h: Int) = when {
 private fun qualityParams(p: TrackSelectionParameters, q: VideoQuality): TrackSelectionParameters = p.buildUpon().apply {
     when (q) {
         VideoQuality.AUTO -> setForceHighestSupportedBitrate(false).setMaxVideoSize(Int.MAX_VALUE, Int.MAX_VALUE)
-        VideoQuality.BEST -> setForceHighestSupportedBitrate(true).setMaxVideoSize(Int.MAX_VALUE, Int.MAX_VALUE)
+        VideoQuality.BEST -> setForceHighestSupportedBitrate(false).setMaxVideoSize(Int.MAX_VALUE, Int.MAX_VALUE)
         VideoQuality.SAVER -> setForceHighestSupportedBitrate(false).setMaxVideoSize(1280, 720)
     }
 }.build()
