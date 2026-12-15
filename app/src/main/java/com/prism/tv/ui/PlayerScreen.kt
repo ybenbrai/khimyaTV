@@ -241,7 +241,8 @@ fun PlayerScreen(model: AppModel) {
                     val close = if (code == NativeKeyEvent.KEYCODE_BACK) ev.type == KeyEventType.KeyUp
                         else ev.type == KeyEventType.KeyDown && (code == NativeKeyEvent.KEYCODE_DPAD_LEFT || code == NativeKeyEvent.KEYCODE_DPAD_RIGHT)
                     if (close) { showList = false; showQuality = false }
-                    return@onKeyEvent true
+                    // anything else must pass through, so ▲ ▼ can move focus inside the panel
+                    return@onKeyEvent close
                 }
                 if (code == NativeKeyEvent.KEYCODE_BACK) {
                     if (ev.type == KeyEventType.KeyUp) onBack()
