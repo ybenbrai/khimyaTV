@@ -6,7 +6,8 @@
 
 <p align="center">
   A free, legal live‑TV app for <b>Google TV / Android TV</b>.<br>
-  Thousands of free channels, sorted into categories and countries, in a fast black‑and‑red interface built for the remote.
+  Thousands of free channels, sorted into categories and countries, in a fast black‑and‑red interface built for the remote.<br>
+  <b>No TV at hand?</b> <a href="https://ybenbrai.github.io/khimyaTV/">Watch in your browser →</a>
 </p>
 
 <p align="center">
@@ -24,6 +25,7 @@
   - [1. Prepare the TV](#1-prepare-the-tv-one-time)
   - [2. Build the app](#2-build-the-app)
   - [3. Install it on the TV](#3-install-it-on-the-tv)
+- [Browser version](#browser-version)
 - [Usage](#usage)
   - [Navigating](#navigating)
   - [Watching](#watching)
@@ -161,6 +163,41 @@ To update, rebuild and run the same `adb install -r` command. Your favorites and
 
 ---
 
+## Browser version
+
+Khimya TV also runs in any modern browser, on a computer, a phone or a TV browser:
+**https://ybenbrai.github.io/khimyaTV/**
+
+<p align="center">
+  <img src="docs/screenshots/web.jpg" width="800" alt="Khimya TV in a browser">
+</p>
+
+- Same channels, categories, countries, favorites, recents, channel numbers and **0 = previous channel**.
+- English, French, Arabic and Darija interface, with right‑to‑left layout.
+- Works with the mouse, the keyboard (arrows, Enter, Esc) or a TV remote.
+- Your favorites and history stay in your browser. Nothing is sent anywhere.
+
+| Key | In the player |
+|-----|---------------|
+| ▲ / ▼ | Previous / next channel |
+| ◀ or Enter | Channel list |
+| 0‑9 | Type a channel number (`0` alone = previous channel) |
+| S | Add or remove a favorite (also right‑click a card) |
+| F | Full screen |
+| M | Mute |
+| Esc | Close the list or the player |
+
+**Limits compared with the Android TV app:**
+- Browsers block plain `http://` streams on a secure page, so those channels are hidden. Settings shows how many.
+- Some streams refuse web browsers, so a few channels that play on the TV won't play here.
+- No TV guide: the guide providers don't allow browser access.
+
+The browser version is plain HTML, CSS and JavaScript in [`docs/`](docs), with [hls.js](https://github.com/video-dev/hls.js) for HLS playback. There's no build step. To run it locally:
+
+```bash
+cd docs && python3 -m http.server 8080   # then open http://localhost:8080
+```
+
 ## Usage
 
 The first start downloads the playlists, which takes about 10 seconds. After that the app starts from its cache in about a second and refreshes the lists in the background according to **Settings → Auto‑refresh**.
@@ -248,6 +285,14 @@ app/src/main/java/com/prism/tv/
 ```
 
 Built with Kotlin, Jetpack Compose for TV, Media3 ExoPlayer (HLS/DASH), OkHttp and Coil.
+
+```
+docs/                      Browser version (served by GitHub Pages)
+├── index.html
+├── app.js                 Playlist loading, M3U parser, views, player, keyboard navigation, translations
+├── app.css
+└── vendor/hls.min.js      hls.js 1.7.5
+```
 
 ## Legal
 

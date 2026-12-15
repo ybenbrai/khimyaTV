@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050506">
+<meta name="referrer" content="no-referrer">
+<title>Khimya TV</title>
+<meta name="description" content="Free live TV from public streams, in your browser.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <nav id="rail"></nav>
+  <main id="main"></main>
+</div>
+<div id="player" hidden>
+  <video id="video" playsinline autoplay></video>
+  <div id="pstatus"></div>
+  <div id="pinfo"></div>
+  <div id="plist" hidden></div>
+  <div id="pnum" hidden></div>
+</div>
+<div id="toast" hidden></div>
+<div id="splash"><div class="mark big"></div><div class="tag"></div></div>
+<script src="vendor/hls.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
