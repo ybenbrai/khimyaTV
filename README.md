@@ -175,12 +175,16 @@ Khimya TV also runs in any modern browser, on a computer, a phone or a TV browse
 - Same channels, categories, countries, favorites, recents, channel numbers and **0 = previous channel**.
 - English, French, Arabic and Darija interface, with right‑to‑left layout.
 - Works with the mouse, the keyboard (arrows, Enter, Esc) or a TV remote.
+- Almost the same settings as the TV app: video quality (adapts to your connection), buffer, scaling, auto‑skip,
+  sleep timer, 7 themes, interface and card size, home rows, start screen, your own M3U playlists,
+  hiding geo‑restricted / part‑time / offline channels, and a scan that tests every stream in your browser.
 - Your favorites and history stay in your browser. Nothing is sent anywhere.
 
 | Key | In the player |
 |-----|---------------|
 | ▲ / ▼ | Previous / next channel |
 | ◀ or Enter | Channel list |
+| ▶ | Quality menu |
 | 0‑9 | Type a channel number (`0` alone = previous channel) |
 | S | Add or remove a favorite (also right‑click a card) |
 | F | Full screen |
@@ -191,6 +195,8 @@ Khimya TV also runs in any modern browser, on a computer, a phone or a TV browse
 - Browsers block plain `http://` streams on a secure page, so those channels are hidden. Settings shows how many.
 - Some streams refuse web browsers, so a few channels that play on the TV won't play here.
 - No TV guide: the guide providers don't allow browser access.
+- No startup sound: browsers don't allow sound before you click.
+- Your own playlists only load if their server allows web browsers.
 
 The browser version is plain HTML, CSS and JavaScript in [`docs/`](docs), with [hls.js](https://github.com/video-dev/hls.js) for HLS playback. There's no build step. To run it locally:
 

@@ -18,6 +18,14 @@ const S = {
   favs: store.get('favs', []),
   recent: store.get('recent', []),
   prev: null,
+  freetv: store.get('freetv', true), custom: store.get('custom', []),
+  hideGeo: store.get('hideGeo', false), hide247: store.get('hide247', false), hideBroken: store.get('hideBroken', true), broken: store.get('broken', []),
+  quality: store.get('quality', 'best'), buffer: store.get('buffer', 'normal'), scale: store.get('scale', 'fit'),
+  autoSkip: store.get('autoSkip', true), invert: store.get('invert', false), infoTime: store.get('infoTime', 5), sleep: 0,
+  theme: store.get('theme', 'khimya'), uiSize: store.get('uiSize', 'normal'), cardSize: store.get('cardSize', 'medium'),
+  flags: store.get('flags', true), clock: store.get('clock', true),
+  rowContinue: store.get('rowContinue', true), rowFavs: store.get('rowFavs', true), rowCountry: store.get('rowCountry', true),
+  start: store.get('start', 'home'), splash: store.get('splash', 'short'),
 };
 const save = k => store.set(k, S[k]);
 
@@ -116,6 +124,149 @@ const T = {
     loadFail: 'ما قدرناش نجيبو القنوات. شوف الكونيكسيون.',
   },
 };
+/* Settings shared with the Android TV app (same wording). */
+const X = {
+  en: {
+    secPlaylists: 'Playlists & sources', secPlayback: 'Playback', secHome: 'Home screen', secStartup: 'Startup',
+    iptvSub: 'Community list of publicly available channels', freetvSub: 'Curated free-to-air channels, organised by country',
+    addPlaylist: '＋  Add your own M3U playlist', addPlaylistSub: 'Paste an M3U / M3U8 link. Its server must allow web browsers.',
+    nameField: 'Name', urlField: 'Playlist URL', add: 'Add playlist', addWarn: 'Only add playlists you have the right to watch.',
+    playlistAdded: 'Playlist added', playlistExists: 'That playlist is already added', playlistFail: 'Could not load that playlist in the browser',
+    confirmRemove: n => `Remove playlist “${n}”?`, removeHint: 'Press Enter to remove', srcFailed: 'Could not load',
+    refreshNow: '⟳  Refresh all playlists now', refreshNowSub: 'Download the latest channel lists',
+    hideGeo: 'Hide geo-restricted channels', hideGeoSub: 'Channels that may only work in their home country',
+    hide247: 'Hide part-time channels', hide247Sub: 'Channels that don\'t broadcast 24/7',
+    hideBroken: 'Hide offline channels', hideBrokenSub: 'Hide channels that failed to play or failed a scan',
+    scan: '🩺  Scan for offline channels', scanSub: 'Tests every stream in this browser and hides the ones that don\'t play',
+    scanStop: (d, n, b) => `■  Stop scan — ${d} / ${n} tested, ${b} offline`, scanDone: n => `Scan finished: ${n} offline channels hidden`, scanCancelled: 'Scan cancelled',
+    restore: '↺  Restore offline channels', restoreSub: n => `${n} channels currently marked offline`, restored: 'All channels restored',
+    quality: 'Video quality', qualityL: { auto: 'Auto (adapts to connection)', best: 'Best (up to 4K, steps down if slow)', saver: 'Data saver (720p max)' },
+    qualityMenu: 'Quality', qualityAuto: 'Auto',
+    buffer: 'Buffer', bufferL: { low: 'Low latency', normal: 'Balanced', large: 'Smooth (large)' },
+    scaling: 'Video scaling', scaleL: { fit: 'Fit', fill: 'Stretch', zoom: 'Zoom / crop' },
+    autoSkip: 'Skip offline channels automatically', autoSkipSub: 'When zapping onto a dead stream, jump to the next one',
+    invert: 'Invert ▲ / ▼ zapping', invertSub: 'Make ▲ go to the next channel',
+    infoTime: 'Channel info display time', seconds: n => `${n} seconds`,
+    sleep: 'Sleep timer', sleepL: n => (n ? `${n} min` : 'Off'), sleepSet: n => `Sleep timer: player stops in ${n} min`, sleepOff: 'Sleep timer off', sleepEnded: 'Sleep timer ended – good night 🌙',
+    theme: 'Theme', themeL: { khimya: 'Khimya (black & red)', blood: 'Blood moon', midnight: 'Midnight blue', emerald: 'Emerald', royal: 'Royal purple', sunset: 'Sunset orange', rose: 'Rose' },
+    uiSize: 'Interface size', sizeL: { compact: 'Compact', normal: 'Normal', large: 'Large' },
+    cardSize: 'Card size', cardL: { small: 'Small', medium: 'Medium', large: 'Large' },
+    flags: 'Show country flags', flagsSub: 'Display a flag next to each channel name',
+    clock: 'Show clock', clockSub: 'Small clock in the corner',
+    rowContinue: '“Continue watching” row', rowFavs: '“Favorites” row', rowCountry: '“Popular in my country” row',
+    start: 'Open on', startL: { home: 'Home', favs: 'Favorites', all: 'All channels', last: 'Last watched channel' },
+    splash: 'Loading animation', splashL: { full: 'Full', short: 'Short', off: 'Off' },
+    playerHints: '▲▼ zap · ◀ list · ▶ quality · 0-9 number · 0 = previous · S ★ · F fullscreen',
+  },
+  fr: {
+    secPlaylists: 'Listes & sources', secPlayback: 'Lecture', secHome: 'Écran d\'accueil', secStartup: 'Démarrage',
+    iptvSub: 'Liste communautaire de chaînes publiques', freetvSub: 'Chaînes gratuites sélectionnées, classées par pays',
+    addPlaylist: '＋  Ajouter votre liste M3U', addPlaylistSub: 'Collez un lien M3U / M3U8. Son serveur doit accepter les navigateurs.',
+    nameField: 'Nom', urlField: 'URL de la liste', add: 'Ajouter', addWarn: 'N\'ajoutez que des listes que vous avez le droit de regarder.',
+    playlistAdded: 'Liste ajoutée', playlistExists: 'Cette liste est déjà ajoutée', playlistFail: 'Impossible de charger cette liste dans le navigateur',
+    confirmRemove: n => `Retirer la liste « ${n} » ?`, removeHint: 'Entrée pour la retirer', srcFailed: 'Échec du chargement',
+    refreshNow: '⟳  Mettre à jour toutes les listes', refreshNowSub: 'Télécharger les dernières listes de chaînes',
+    hideGeo: 'Masquer les chaînes restreintes', hideGeoSub: 'Chaînes qui ne marchent que dans leur pays',
+    hide247: 'Masquer les chaînes à temps partiel', hide247Sub: 'Chaînes qui ne diffusent pas 24h/24',
+    hideBroken: 'Masquer les chaînes hors ligne', hideBrokenSub: 'Masque les chaînes qui n\'ont pas pu être lues',
+    scan: '🩺  Rechercher les chaînes hors ligne', scanSub: 'Teste chaque flux dans ce navigateur et masque ceux qui ne marchent pas',
+    scanStop: (d, n, b) => `■  Arrêter — ${d} / ${n} testées, ${b} hors ligne`, scanDone: n => `Analyse terminée : ${n} chaînes hors ligne masquées`, scanCancelled: 'Analyse annulée',
+    restore: '↺  Restaurer les chaînes hors ligne', restoreSub: n => `${n} chaînes marquées hors ligne`, restored: 'Toutes les chaînes restaurées',
+    quality: 'Qualité vidéo', qualityL: { auto: 'Auto (selon la connexion)', best: 'Meilleure (jusqu\'à 4K, baisse si lent)', saver: 'Économie (720p max)' },
+    qualityMenu: 'Qualité', qualityAuto: 'Auto',
+    buffer: 'Mémoire tampon', bufferL: { low: 'Faible latence', normal: 'Équilibré', large: 'Fluide (grand)' },
+    scaling: 'Format vidéo', scaleL: { fit: 'Adapter', fill: 'Étirer', zoom: 'Zoom / rogner' },
+    autoSkip: 'Passer les chaînes hors ligne', autoSkipSub: 'Sur un flux mort, passer automatiquement à la suivante',
+    invert: 'Inverser ▲ / ▼', invertSub: '▲ passe à la chaîne suivante',
+    infoTime: 'Durée d\'affichage des infos', seconds: n => `${n} secondes`,
+    sleep: 'Minuterie de veille', sleepL: n => (n ? `${n} min` : 'Désactivée'), sleepSet: n => `Minuterie : arrêt dans ${n} min`, sleepOff: 'Minuterie désactivée', sleepEnded: 'Minuterie terminée – bonne nuit 🌙',
+    theme: 'Thème', themeL: { khimya: 'Khimya (noir & rouge)', blood: 'Lune de sang', midnight: 'Bleu nuit', emerald: 'Émeraude', royal: 'Violet royal', sunset: 'Coucher de soleil', rose: 'Rose' },
+    uiSize: 'Taille de l\'interface', sizeL: { compact: 'Compacte', normal: 'Normale', large: 'Grande' },
+    cardSize: 'Taille des vignettes', cardL: { small: 'Petite', medium: 'Moyenne', large: 'Grande' },
+    flags: 'Afficher les drapeaux', flagsSub: 'Un drapeau à côté du nom de chaque chaîne',
+    clock: 'Afficher l\'horloge', clockSub: 'Petite horloge dans le coin',
+    rowContinue: 'Rangée « Reprendre »', rowFavs: 'Rangée « Favoris »', rowCountry: 'Rangée « Populaire dans mon pays »',
+    start: 'Ouvrir sur', startL: { home: 'Accueil', favs: 'Favoris', all: 'Toutes les chaînes', last: 'Dernière chaîne regardée' },
+    splash: 'Animation de chargement', splashL: { full: 'Complète', short: 'Courte', off: 'Désactivée' },
+    playerHints: '▲▼ zapper · ◀ liste · ▶ qualité · 0-9 numéro · 0 = précédente · S ★ · F plein écran',
+  },
+  ar: {
+    secPlaylists: 'القوائم والمصادر', secPlayback: 'التشغيل', secHome: 'الشاشة الرئيسية', secStartup: 'عند الفتح',
+    iptvSub: 'قائمة مجتمعية لقنوات متاحة للعموم', freetvSub: 'قنوات مجانية مختارة مرتبة حسب الدولة',
+    addPlaylist: '＋  أضف قائمة M3U خاصة بك', addPlaylistSub: 'الصق رابط M3U / M3U8. يجب أن يسمح خادمه بالمتصفحات.',
+    nameField: 'الاسم', urlField: 'رابط القائمة', add: 'إضافة', addWarn: 'أضف فقط القوائم التي يحق لك مشاهدتها.',
+    playlistAdded: 'تمت إضافة القائمة', playlistExists: 'هذه القائمة مضافة مسبقاً', playlistFail: 'تعذّر تحميل هذه القائمة في المتصفح',
+    confirmRemove: n => `حذف القائمة «${n}»؟`, removeHint: 'اضغط Enter لحذفها', srcFailed: 'تعذّر التحميل',
+    refreshNow: '⟳  حدّث كل القوائم الآن', refreshNowSub: 'تنزيل أحدث قوائم القنوات',
+    hideGeo: 'إخفاء القنوات المقيدة جغرافياً', hideGeoSub: 'قنوات قد لا تعمل إلا في بلدها',
+    hide247: 'إخفاء القنوات غير الدائمة', hide247Sub: 'قنوات لا تبث على مدار الساعة',
+    hideBroken: 'إخفاء القنوات التي لا تعمل', hideBrokenSub: 'يخفي القنوات التي فشل تشغيلها',
+    scan: '🩺  فحص القنوات التي لا تعمل', scanSub: 'يختبر كل بث في هذا المتصفح ويخفي ما لا يعمل',
+    scanStop: (d, n, b) => `■  إيقاف الفحص — ${d} / ${n}، ${b} لا تعمل`, scanDone: n => `انتهى الفحص: تم إخفاء ${n} قناة لا تعمل`, scanCancelled: 'تم إلغاء الفحص',
+    restore: '↺  استعادة القنوات المخفية', restoreSub: n => `${n} قناة مخفية حالياً`, restored: 'تمت استعادة كل القنوات',
+    quality: 'جودة الفيديو', qualityL: { auto: 'تلقائي (حسب الاتصال)', best: 'أفضل جودة (حتى 4K، تنخفض إذا ضعف الاتصال)', saver: 'توفير البيانات (720p كحد أقصى)' },
+    qualityMenu: 'الجودة', qualityAuto: 'تلقائي',
+    buffer: 'التخزين المؤقت', bufferL: { low: 'تأخير منخفض', normal: 'متوازن', large: 'سلس (كبير)' },
+    scaling: 'حجم الصورة', scaleL: { fit: 'ملاءمة', fill: 'تمديد', zoom: 'تكبير / قص' },
+    autoSkip: 'تخطي القنوات المعطلة تلقائياً', autoSkipSub: 'عند الوصول لبث معطّل، الانتقال للقناة التالية',
+    invert: 'عكس ▲ / ▼', invertSub: '▲ تنتقل إلى القناة التالية',
+    infoTime: 'مدة عرض معلومات القناة', seconds: n => `${n} ثوانٍ`,
+    sleep: 'مؤقت النوم', sleepL: n => (n ? `${n} دقيقة` : 'متوقف'), sleepSet: n => `مؤقت النوم: سيتوقف التشغيل بعد ${n} دقيقة`, sleepOff: 'تم إيقاف مؤقت النوم', sleepEnded: 'انتهى مؤقت النوم – تصبح على خير 🌙',
+    theme: 'السمة', themeL: { khimya: 'خيمية (أسود وأحمر)', blood: 'القمر الدموي', midnight: 'أزرق ليلي', emerald: 'زمردي', royal: 'بنفسجي ملكي', sunset: 'غروب برتقالي', rose: 'وردي' },
+    uiSize: 'حجم الواجهة', sizeL: { compact: 'صغير', normal: 'عادي', large: 'كبير' },
+    cardSize: 'حجم البطاقات', cardL: { small: 'صغير', medium: 'متوسط', large: 'كبير' },
+    flags: 'إظهار الأعلام', flagsSub: 'علم بجانب اسم كل قناة',
+    clock: 'إظهار الساعة', clockSub: 'ساعة صغيرة في الزاوية',
+    rowContinue: 'صف «تابع المشاهدة»', rowFavs: 'صف «المفضلة»', rowCountry: 'صف «الأكثر شعبية في بلدي»',
+    start: 'الفتح على', startL: { home: 'الرئيسية', favs: 'المفضلة', all: 'كل القنوات', last: 'آخر قناة شوهدت' },
+    splash: 'حركة التحميل', splashL: { full: 'كاملة', short: 'قصيرة', off: 'متوقفة' },
+    playerHints: '▲▼ تبديل · ▶ القائمة · ◀ الجودة · 0-9 رقم · 0 = السابقة · S ★ · F ملء الشاشة',
+  },
+  darija: {
+    secPlaylists: 'الليستات والمصادر', secPlayback: 'التشغيل', secHome: 'الصفحة الرئيسية', secStartup: 'ملي كيتحل',
+    iptvSub: 'ليستة ديال القنوات العمومية', freetvSub: 'قنوات فابور مختارة، مرتبة على حساب البلاد',
+    addPlaylist: '＋  زيد الليستة M3U ديالك', addPlaylistSub: 'لصق شي رابط M3U / M3U8. خاص السيرفر ديالو يقبل البراوزر.',
+    nameField: 'السمية', urlField: 'رابط الليستة', add: 'زيد', addWarn: 'زيد غير الليستات اللي عندك الحق تتفرج فيهم.',
+    playlistAdded: 'الليستة تزادت', playlistExists: 'هاد الليستة راه كاينة', playlistFail: 'ما قدرناش نجيبو هاد الليستة ف البراوزر',
+    confirmRemove: n => `نحيدو الليستة «${n}»؟`, removeHint: 'ورّك Enter باش تحيدها', srcFailed: 'ما تجاباتش',
+    refreshNow: '⟳  جدّد كاع الليستات دابا', refreshNowSub: 'جيب آخر ليستات ديال القنوات',
+    hideGeo: 'خبّي القنوات اللي خدامة غير ف بلادها', hideGeoSub: 'قنوات يمكن ما يخدموش برا بلادهم',
+    hide247: 'خبّي القنوات اللي ماشي ديما خدامة', hide247Sub: 'قنوات ما كيبثوش 24 ساعة',
+    hideBroken: 'خبّي القنوات الطافية', hideBrokenSub: 'كيخبّي القنوات اللي ما بغاوش يخدمو',
+    scan: '🩺  فتّش على القنوات الطافية', scanSub: 'كيجرّب كل بث ف هاد البراوزر وكيخبّي اللي ما خدامش',
+    scanStop: (d, n, b) => `■  حبس الفحص — ${d} / ${n}، ${b} طافية`, scanDone: n => `سالا الفحص: تخباو ${n} قناة طافية`, scanCancelled: 'الفحص تحبس',
+    restore: '↺  رجّع القنوات المخبية', restoreSub: n => `${n} قناة مخبية دابا`, restored: 'كاع القنوات رجعو',
+    quality: 'الكواليتي ديال الفيديو', qualityL: { auto: 'أوتوماتيك (على حساب الكونيكسيون)', best: 'أحسن كواليتي (حتى 4K، كتنقص إلا ضعاف الكونيكسيون)', saver: 'قتصد الانترنيت (720p ماكس)' },
+    qualityMenu: 'الكواليتي', qualityAuto: 'أوتوماتيك',
+    buffer: 'البافر', bufferL: { low: 'زربان', normal: 'متوازن', large: 'مرتاح (كبير)' },
+    scaling: 'قد التصويرة', scaleL: { fit: 'على قدها', fill: 'مجبودة', zoom: 'زوم' },
+    autoSkip: 'دوز القنوات الطافية بوحدك', autoSkipSub: 'إلا طحتي على بث طافي، دوز للي من بعدو',
+    invert: 'قلب ▲ / ▼', invertSub: '▲ كتدّيك للقناة اللي من بعد',
+    infoTime: 'شحال تبان المعلومات', seconds: n => `${n} ثواني`,
+    sleep: 'مؤقت النعاس', sleepL: n => (n ? `${n} دقيقة` : 'طافي'), sleepSet: n => `مؤقت النعاس: غادي يطفا من بعد ${n} دقيقة`, sleepOff: 'مؤقت النعاس طافي', sleepEnded: 'سالا المؤقت – تصبح على خير 🌙',
+    theme: 'الثيم', themeL: { khimya: 'خيمية (كحل وحمر)', blood: 'القمر الدموي', midnight: 'زرق ديال الليل', emerald: 'خضر زمردي', royal: 'موف ملكي', sunset: 'ليموني ديال الغروب', rose: 'وردي' },
+    uiSize: 'قد الواجهة', sizeL: { compact: 'صغيرة', normal: 'عادية', large: 'كبيرة' },
+    cardSize: 'قد الكارطات', cardL: { small: 'صغيرة', medium: 'متوسطة', large: 'كبيرة' },
+    flags: 'بيّن الرايات', flagsSub: 'راية حدا سمية كل قناة',
+    clock: 'بيّن الساعة', clockSub: 'ساعة صغيرة ف الركنة',
+    rowContinue: 'سطر «كمّل التفرج»', rowFavs: 'سطر «اللي عجبوني»', rowCountry: 'سطر «المشهورين ف بلادي»',
+    start: 'يتحل على', startL: { home: 'الدار', favs: 'اللي عجبوني', all: 'كاع القنوات', last: 'آخر قناة تفرجت فيها' },
+    splash: 'أنيماسيون التحميل', splashL: { full: 'كاملة', short: 'قصيرة', off: 'طافية' },
+    playerHints: '▲▼ بدّل · ▶ اللائحة · ◀ الكواليتي · 0-9 رقم · 0 = اللي قبل · S ★ · F الشاشة كاملة',
+  },
+};
+for (const k in X) Object.assign(T[k], X[k]);
+const CHOICES = {
+  quality: ['auto', 'best', 'saver'], buffer: ['low', 'normal', 'large'], scale: ['fit', 'fill', 'zoom'], infoTime: [3, 5, 10],
+  sleep: [0, 15, 30, 60, 90, 120], theme: ['khimya', 'blood', 'midnight', 'emerald', 'royal', 'sunset', 'rose'],
+  uiSize: ['compact', 'normal', 'large'], cardSize: ['small', 'medium', 'large'], start: ['home', 'favs', 'all', 'last'], splash: ['full', 'short', 'off'],
+};
+const THEMES = {
+  khimya: ['#050506', '#141416', '#26262a', '#e8132f'], blood: ['#0a0203', '#1a0a0c', '#331418', '#b3001b'],
+  midnight: ['#05070d', '#111726', '#1e2740', '#3d8bff'], emerald: ['#030806', '#0f1a15', '#1b2e25', '#10b981'],
+  royal: ['#07050d', '#16122a', '#261f45', '#8b5cf6'], sunset: ['#0a0603', '#1c130b', '#33230f', '#f97316'],
+  rose: ['#0b0507', '#1e1014', '#351a22', '#ec4899'],
+};
 const LANG_NAMES = { en: 'English', fr: 'Français', ar: 'العربية', darija: 'الدارجة المغربية' };
 const CATS = {
   fr: { News: 'Infos', Sports: 'Sport', Movies: 'Films', Series: 'Séries', Kids: 'Enfants', Music: 'Musique', Documentary: 'Documentaires', Entertainment: 'Divertissement', Comedy: 'Comédie', Lifestyle: 'Art de vivre', 'Food & Cooking': 'Cuisine', 'Travel & Outdoor': 'Voyage & Nature', 'Science & Tech': 'Sciences & Tech', Religious: 'Religion', Business: 'Économie', 'Education & Culture': 'Éducation & Culture', Local: 'Local', Weather: 'Météo', Shopping: 'Shopping', 'Classic TV': 'TV classique', 'Public & Government': 'Chaînes publiques', Gaming: 'Jeux vidéo', 'Anime & Animation': 'Animés & Animation', 'Crime & Mystery': 'Crime & Enquêtes', General: 'Généraliste', Adult: 'Adulte' },
@@ -161,6 +312,7 @@ const langName = name => {
   const l = LANGS.find(x => x[0] === name);
   try { const s = new Intl.DisplayNames([uiLocale()], { type: 'language' }).of(l[1]); return s.charAt(0).toLocaleUpperCase() + s.slice(1); } catch { return name; }
 };
+const nflag = c => (S.flags ? flag(c.country) + ' ' : '');
 const flag = c => (c && c.length === 2 ? String.fromCodePoint(...[...c].map(x => 0x1F1E6 + x.charCodeAt(0) - 65)) : '🌐');
 
 /* ---------- categories (same rules as the Android app) ---------- */
@@ -276,7 +428,7 @@ function buildChannel(rawUrl, rawTitle, attrs, extGroup, ua, src) {
   const logo = (attrs['tvg-logo'] || '').startsWith('http') ? attrs['tvg-logo'] : null;
   return {
     key: name.toLowerCase() + '|' + (country || ''), name, url, logo, cats, country, src: src.id, ua,
-    quality: qm ? qm[1].toLowerCase() : null, geo, adult: isAdult(group) || isAdult(name),
+    quality: qm ? qm[1].toLowerCase() : null, geo, not247: /Not 24\/7/i.test(rawTitle), adult: isAdult(group) || isAdult(name),
     langs: src.language ? [src.language] : [],
   };
 }
@@ -286,21 +438,29 @@ const FREETV = { id: 'freetv', name: 'Free-TV', url: 'https://raw.githubusercont
 let ALL = [], BY_KEY = new Map(), httpOnly = 0;
 const secure = location.protocol === 'https:';
 
-async function loadLibrary() {
+const SRC_COUNT = {};
+async function loadLibrary(force = false) {
   const wanted = S.langs;
   const parts = wanted.length
     ? wanted.map(l => ({ id: 'iptv-org', name: 'iptv-org', language: l, url: `https://iptv-org.github.io/iptv/languages/${LANGS.find(x => x[0] === l)[2]}.m3u` }))
     : [{ id: 'iptv-org', name: 'iptv-org', url: 'https://iptv-org.github.io/iptv/index.m3u' }];
-  parts.push(FREETV);
-  const texts = await Promise.all(parts.map(p => fetch(p.url).then(r => (r.ok ? r.text() : '')).catch(() => '')));
+  if (S.freetv) parts.push(FREETV);
+  S.custom.forEach((c, i) => parts.push({ id: 'custom' + i, name: c.name, url: c.url, custom: true }));
+  const texts = await Promise.all(parts.map(p => fetch(p.url, force ? { cache: 'reload' } : undefined).then(r => (r.ok ? r.text() : null)).catch(() => null)));
+  for (const k in SRC_COUNT) delete SRC_COUNT[k];
+  parts.forEach((p, i) => { if (texts[i] == null) SRC_COUNT[p.id] = -1; else SRC_COUNT[p.id] = SRC_COUNT[p.id] > 0 ? SRC_COUNT[p.id] : 0; });
   const byUrl = new Map(), seen = new Map(), merged = [];
   httpOnly = 0;
   texts.forEach((txt, i) => {
-    for (const ch of parseM3u(txt, parts[i])) {
+    for (const ch of parseM3u(txt || '', parts[i])) {
       const langs = ch.langs.length ? ch.langs : RE.spanish.test(ch.name) ? ['Spanish'] : (COUNTRY_LANGS[ch.country] || []);
       const ex = byUrl.get(ch.url);
-      if (ex) { for (const l of langs) if (!ex.langs.includes(l)) ex.langs.push(l); continue; }
-      if (wanted.length) {
+      if (ex) {
+        for (const l of langs) if (!ex.langs.includes(l)) ex.langs.push(l);
+        if (parts[i].id !== ex.src) SRC_COUNT[parts[i].id] = Math.max(0, SRC_COUNT[parts[i].id] || 0) + 1; // also listed by this playlist
+        continue;
+      }
+      if (wanted.length && !parts[i].custom) {
         if (!langs.some(l => wanted.includes(l))) continue;
         if (ch.country && !(COUNTRY_LANGS[ch.country] || []).some(l => wanted.includes(l))) continue;
       }
@@ -309,6 +469,7 @@ async function loadLibrary() {
       if (n > 1) ch.key += '#' + n;
       ch.langs = [...langs];
       byUrl.set(ch.url, ch); merged.push(ch);
+      SRC_COUNT[ch.src] = Math.max(0, SRC_COUNT[ch.src] || 0) + 1;
     }
   });
   merged.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
@@ -317,7 +478,15 @@ async function loadLibrary() {
   BY_KEY = new Map(merged.map(c => [c.key, c]));
   return merged.length;
 }
-const visible = () => (S.hideAdult ? ALL.filter(c => !c.adult) : ALL);
+let visMemo = { sig: '', list: [] };
+const visible = () => {
+  const sig = [ALL.length, ALL[0]?.key, S.hideAdult, S.hideGeo, S.hide247, S.hideBroken, S.broken.length].join('|');
+  if (visMemo.sig !== sig) {
+    const dead = new Set(S.hideBroken ? S.broken : []);
+    visMemo = { sig, list: ALL.filter(c => !(S.hideAdult && c.adult) && !(S.hideGeo && c.geo) && !(S.hide247 && c.not247) && !dead.has(c.key)) };
+  }
+  return visMemo.list;
+};
 const byCat = cat => visible().filter(c => c.cats.includes(cat));
 const byCountry = code => visible().filter(c => (c.country || '') === code);
 const keysToChannels = keys => keys.map(k => BY_KEY.get(k)).filter(Boolean);
@@ -335,7 +504,7 @@ const logoHtml = c => `<div class="logo">${c.logo && c.logo.startsWith('https:')
 const card = (c, l, i) => `<button class="card f" data-l="${l}" data-i="${i}">
   ${logoHtml(c)}${S.numbers ? `<span class="num">${c.num}</span>` : ''}${S.favs.includes(c.key) ? '<span class="fav">★</span>' : ''}
   ${c.quality ? `<span class="qb">${esc(c.quality.toUpperCase())}</span>` : ''}
-  <div class="name">${flag(c.country)} ${esc(c.name)}</div></button>`;
+  <div class="name">${nflag(c)}${esc(c.name)}</div></button>`;
 function row(title, chans, opts = {}) {
   if (!chans.length) return '';
   const l = reg(chans), max = opts.max || 30;
@@ -389,8 +558,9 @@ const VIEWS = {
     if (!vis.length) return empty(t.nothing, t.loadFail);
     const recent = keysToChannels(S.recent), favs = keysToChannels(S.favs);
     let html = heroHtml(recent[0] || vis[0]);
-    html += row(esc(t.continue), recent) + row(esc(t.favRow), favs);
-    if (S.country) html += row(`${flag(S.country)} ${esc(t.popularIn(countryName(S.country)))}`, byCountry(S.country), { go: 'country/' + S.country });
+    if (S.rowContinue) html += row(esc(t.continue), recent);
+    if (S.rowFavs) html += row(esc(t.favRow), favs);
+    if (S.country && S.rowCountry) html += row(`${flag(S.country)} ${esc(t.popularIn(countryName(S.country)))}`, byCountry(S.country), { go: 'country/' + S.country });
     for (const cat of CAT_ORDER) {
       if (cat === 'Adult' && S.hideAdult) continue;
       html += row(`${CAT_EMOJI[cat] || '📡'} ${esc(catName(cat))}`, byCat(cat), { go: 'cat/' + encodeURIComponent(cat) });
@@ -419,17 +589,37 @@ const VIEWS = {
   country(code) { code = code === '_' ? '' : code; const l = byCountry(code); return head(`${flag(code)} ${esc(countryName(code))}`, t.channels(l.length)) + gridHtml(l); },
   settings() {
     const sw = on => `<span class="sw ${on ? 'on' : ''}"></span>`;
-    const opt = (act, label, right, sub = '') => `<button class="opt f" data-act="${act}"><span>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${right}</button>`;
+    const opt = (act, label, right, sub = '') => `<button class="opt f" data-act="${esc(act)}"><span>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${right}</button>`;
+    const tog = (key, label, sub) => opt('tog:' + key, label, sw(S[key]), sub);
+    const cyc = (key, label, value, sub) => opt('cyc:' + key, label, `<span class="val">${esc(value)} ›</span>`, sub);
+    const count = id => (SRC_COUNT[id] === -1 ? t.srcFailed : t.channels(SRC_COUNT[id] || 0));
     const countries = [...ISO].filter(c => c !== 'XK').map(c => [c, countryName(c)]).sort((a, b) => a[1].localeCompare(b[1]));
-    return head(esc(t.settings), t.channels(ALL.length), false) + `<div class="settings">
+    const scanLabel = scan ? t.scanStop(scan.done, scan.total, scan.bad) : t.scan;
+    return head(esc(t.settings), t.channels(visible().length), false) + `<div class="settings">
       <h3>${esc(t.appLang)}</h3>${Object.entries(LANG_NAMES).map(([k, n]) => opt('lang:' + k, n, sw(S.lang === k))).join('')}
       <h3>${esc(t.chLangs)}</h3>${opt('alllangs', t.allLangs, sw(!S.langs.length), t.allLangsSub)}
       ${LANGS.map(([n]) => opt('chl:' + n, langName(n), sw(S.langs.includes(n)))).join('')}
       ${httpOnly ? `<p class="note">${esc(t.httpNote(httpOnly))}</p>` : ''}
-      <h3>${esc(t.content)}</h3>${opt('adult', t.hideAdult, sw(S.hideAdult))}
+      <h3>${esc(t.secPlaylists)}</h3>
+      ${opt('noop', 'iptv-org', `<span class="val">${esc(count('iptv-org'))}</span>`, t.iptvSub)}
+      ${opt('tog:freetv', 'Free-TV', sw(S.freetv), S.freetv ? `${count('freetv')} · ${t.freetvSub}` : t.freetvSub)}
+      ${S.custom.map((c, i) => opt('rmpl:' + i, c.name, '<span class="val">✕</span>', `${count('custom' + i)} · ${t.removeHint}`)).join('')}
+      <div class="addpl"><b>${esc(t.addPlaylist)}</b><small>${esc(t.addPlaylistSub)} ${esc(t.addWarn)}</small>
+        <input id="plname" class="f" placeholder="${esc(t.nameField)}"><input id="plurl" class="f" type="url" placeholder="${esc(t.urlField)} — https://…">
+        <button class="opt f" data-act="addpl" style="justify-content:center">${esc(t.add)}</button></div>
+      ${opt('refresh', t.refreshNow, '', t.refreshNowSub)}
+      <h3>${esc(t.content)}</h3>${tog('hideAdult', t.hideAdult)}${tog('hideGeo', t.hideGeo, t.hideGeoSub)}${tog('hide247', t.hide247, t.hide247Sub)}
+      ${tog('hideBroken', t.hideBroken, t.hideBrokenSub)}${opt('scan', scanLabel, '', t.scanSub)}
+      ${opt('restore', t.restore, `<span class="val">${S.broken.length}</span>`, t.restoreSub(S.broken.length))}
       <label class="opt"><span>${esc(t.country)}</span><select id="country" class="f">
         <option value="">${esc(t.noPref)}</option>${countries.map(([c, n]) => `<option value="${c}" ${S.country === c ? 'selected' : ''}>${flag(c)} ${esc(n)}</option>`).join('')}</select></label>
-      <h3>${esc(t.appearance)}</h3>${opt('numbers', t.numbers, sw(S.numbers))}
+      <h3>${esc(t.secPlayback)}</h3>${cyc('quality', t.quality, t.qualityL[S.quality])}${cyc('buffer', t.buffer, t.bufferL[S.buffer])}
+      ${cyc('scale', t.scaling, t.scaleL[S.scale])}${tog('autoSkip', t.autoSkip, t.autoSkipSub)}${tog('invert', t.invert, t.invertSub)}
+      ${cyc('infoTime', t.infoTime, t.seconds(S.infoTime))}${cyc('sleep', t.sleep, t.sleepL(S.sleep))}
+      <h3>${esc(t.appearance)}</h3>${cyc('theme', t.theme, t.themeL[S.theme])}${cyc('uiSize', t.uiSize, t.sizeL[S.uiSize])}${cyc('cardSize', t.cardSize, t.cardL[S.cardSize])}
+      ${tog('numbers', t.numbers)}${tog('flags', t.flags, t.flagsSub)}${tog('clock', t.clock, t.clockSub)}
+      <h3>${esc(t.secHome)}</h3>${tog('rowContinue', t.rowContinue)}${tog('rowFavs', t.rowFavs)}${tog('rowCountry', t.rowCountry)}
+      <h3>${esc(t.secStartup)}</h3>${cyc('start', t.start, t.startL[S.start])}${cyc('splash', t.splash, t.splashL[S.splash])}
       <h3>${esc(t.data)}</h3>${opt('clearRecent', t.clearHistory, `<span class="val">${S.recent.length}</span>`)}${opt('clearFavs', t.clearFavs, `<span class="val">${S.favs.length}</span>`)}
       <h3>${esc(t.about)}</h3><p class="note" style="font-size:13px">${esc(t.aboutText)} <a href="https://github.com/ybenbrai/khimyaTV" style="color:var(--accent)">github.com/ybenbrai/khimyaTV</a></p></div>`;
   },
@@ -516,7 +706,18 @@ function play(ch, list, zapDir = 0) {
   const native = /\.(mp4|webm|mp3|aac|ogg)(\?|$)/i.test(url) || !window.Hls || !Hls.isSupported();
   if (native) { video.src = url; }
   else {
-    const hls = player.hls = new Hls({ maxBufferLength: 20, backBufferLength: 30, manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 2 });
+    const hls = player.hls = new Hls({
+      ...BUFFERS[S.buffer], manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 2,
+      // quality follows the connection both ways; "best" starts at the top instead of ramping up
+      abrEwmaDefaultEstimate: S.quality === 'best' ? 50e6 : 5e5,
+    });
+    player.pick = -1;
+    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+      if (S.quality !== 'saver') return;
+      let cap = -1; hls.levels.forEach((l, i) => { if (!l.height || l.height <= 720) cap = i; });
+      hls.autoLevelCapping = cap;
+    });
+    hls.on(Hls.Events.LEVEL_SWITCHED, (_, d) => { player.height = hls.levels[d.level]?.height || 0; const q = $('#pinfo .chip.q'); if (q && player.height) q.textContent = player.height + 'P'; });
     let recovered = false;
     hls.on(Hls.Events.ERROR, (_, d) => {
       if (!d.fatal) return;
@@ -528,6 +729,11 @@ function play(ch, list, zapDir = 0) {
   }
   startPlayback();
 }
+const BUFFERS = {
+  low: { maxBufferLength: 8, liveSyncDurationCount: 2, backBufferLength: 10 },
+  normal: { maxBufferLength: 20, liveSyncDurationCount: 3, backBufferLength: 30 },
+  large: { maxBufferLength: 60, liveSyncDurationCount: 5, backBufferLength: 60 },
+};
 function startPlayback() {
   clearTimeout(player.timer);
   player.timer = setTimeout(() => { if (video.readyState < 3) fail(); }, 15000);
@@ -543,9 +749,11 @@ function stopStream() {
 }
 function fail() {
   if (!player.open) return;
-  stopStream(); setStatus('offline');
+  stopStream();
   const ch = player.ch;
-  if (player.zapDir && player.skips < 12) {
+  if (!S.broken.includes(ch.key)) { S.broken.push(ch.key); save('broken'); }
+  setStatus('offline');
+  if (S.autoSkip && player.zapDir && player.skips < 12) {
     player.skips++;
     setTimeout(() => { if (player.ch === ch && player.open) zap(player.zapDir); }, 1400);
   }
@@ -554,7 +762,7 @@ function setStatus(s) {
   player.status = s;
   const c = player.ch, box = $('#pstatus');
   if (s === 'tuning') box.innerHTML = `<div class="box"><div class="spin"></div>${esc(t.tuning(c.name))}</div>`;
-  else if (s === 'offline') box.innerHTML = `<div class="box"><b>${esc(t.unavailable(c.name))}</b><small>${esc(t.unavailableWhy)}</small>${player.zapDir && player.skips < 12 ? `<small>${esc(t.skipping)}</small>` : ''}</div>`;
+  else if (s === 'offline') box.innerHTML = `<div class="box"><b>${esc(t.unavailable(c.name))}</b><small>${esc(t.unavailableWhy)}</small>${S.autoSkip && player.zapDir && player.skips < 12 ? `<small>${esc(t.skipping)}</small>` : ''}</div>`;
   else box.innerHTML = '';
   const live = $('#pinfo .live');
   if (live) live.outerHTML = liveHtml();
@@ -563,7 +771,10 @@ const liveHtml = () => {
   const s = player.status;
   return s === 'playing' ? `<span class="live"><i></i>${t.live}</span>` : s === 'offline' ? `<span class="live o"><i></i>${t.offline}</span>` : `<span class="live c"><i></i>${t.connecting}</span>`;
 };
-video.addEventListener('playing', () => { clearTimeout(player.timer); player.skips = 0; player.zapDir = 0; setStatus('playing'); });
+video.addEventListener('playing', () => {
+  clearTimeout(player.timer); player.skips = 0; player.zapDir = 0; setStatus('playing');
+  const i = S.broken.indexOf(player.ch.key); if (i >= 0) { S.broken.splice(i, 1); save('broken'); }
+});
 video.addEventListener('error', () => { if (video.getAttribute('src')) fail(); });
 
 function renderInfo() {
@@ -573,12 +784,12 @@ function renderInfo() {
     <div class="chips">${liveHtml()}<span class="chip">${flag(c.country)} ${esc(countryName(c.country))}</span>${c.cats.map(x => `<span class="chip">${esc(catName(x))}</span>`).join('')}
     ${c.quality ? `<span class="chip q">${esc(c.quality.toUpperCase())}</span>` : ''}${idx >= 0 ? `<span class="chip">${idx + 1} / ${player.list.length}</span>` : ''}</div>
     <div class="meta">${esc(t.playerHints)}</div></div>
-    <div class="btns"><button data-p="list" title="☰">☰</button><button data-p="fav">${S.favs.includes(c.key) ? '★' : '☆'}</button><button data-p="fs">⛶</button><button data-p="close">✕</button></div>`;
+    <div class="btns"><button data-p="list" title="☰">☰</button><button data-p="q" title="${esc(t.qualityMenu)}">⚙</button><button data-p="fav">${S.favs.includes(c.key) ? '★' : '☆'}</button><button data-p="fs">⛶</button><button data-p="close">✕</button></div>`;
 }
-function showInfo(ms = 5000) {
+function showInfo(ms = S.infoTime * 1000) {
   const el = $('#pinfo'); el.classList.remove('off'); $('#player').classList.add('ui');
   clearTimeout(player.infoTimer);
-  player.infoTimer = setTimeout(() => { if ($('#plist').hidden) { el.classList.add('off'); $('#player').classList.remove('ui'); } }, ms);
+  player.infoTimer = setTimeout(() => { if ($('#plist').hidden && $('#pq').hidden) { el.classList.add('off'); $('#player').classList.remove('ui'); } }, ms);
 }
 function zap(dir) {
   const l = player.list; if (!l.length) return;
@@ -587,7 +798,7 @@ function zap(dir) {
 }
 function closePlayer(fromPop = false) {
   if (!player.open) return;
-  player.open = false; stopStream(); $('#player').hidden = true; $('#plist').hidden = true;
+  player.open = false; stopStream(); $('#player').hidden = true; $('#plist').hidden = true; $('#pq').hidden = true;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (!fromPop && history.state && history.state.player) history.back();
   if (currentView === 'home' || currentView === 'recent') route();
@@ -596,7 +807,7 @@ function renderList() {
   const el = $('#plist'), l = player.list;
   if (player.listSel < 0 || player.listSel >= l.length) player.listSel = Math.max(0, l.indexOf(player.ch));
   el.innerHTML = `<h3>${t.channels(l.length)}</h3>` + l.map((c, i) => `<button class="li ${c === player.ch ? 'cur' : ''} ${i === player.listSel ? 'sel' : ''}" data-li="${i}">
-    <span class="n">${S.numbers ? c.num : ''}</span>${logoHtml(c)}<span class="t">${flag(c.country)} ${esc(c.name)}</span></button>`).join('');
+    <span class="n">${S.numbers ? c.num : ''}</span>${logoHtml(c)}<span class="t">${nflag(c)}${esc(c.name)}</span></button>`).join('');
   el.querySelector('.sel')?.scrollIntoView({ block: 'center' });
 }
 function toggleList(show = $('#plist').hidden) {
@@ -623,6 +834,30 @@ function numberKey(d) {
     const c = ALL[+n - 1];
     if (c) play(c, player.list); else toast(t.noChannel(n));
   }, player.num === '0' ? 900 : 1500);
+}
+/* in-player quality menu (same as the TV app's ▶ panel) */
+function toggleQuality(show = $('#pq').hidden) {
+  const el = $('#pq'), hls = player.hls;
+  if (show && (!hls || hls.levels.length < 2)) { showInfo(); return; }
+  el.hidden = !show;
+  if (!show) { showInfo(); return; }
+  player.qOpts = [-1, ...hls.levels.map((l, i) => i).reverse()];
+  player.qSel = Math.max(0, player.qOpts.indexOf(player.pick));
+  renderQuality(); showInfo(1e9);
+}
+function renderQuality() {
+  const hls = player.hls;
+  $('#pq').innerHTML = `<h3>${esc(t.qualityMenu)}</h3>` + player.qOpts.map((lv, i) => {
+    const l = hls.levels[lv];
+    const name = lv < 0 ? t.qualityAuto : l.height ? `${l.height}p${l.height >= 720 ? ' HD' : ''}` : `${Math.round(l.bitrate / 1000)} kb/s`;
+    const rate = lv < 0 ? '' : `${(l.bitrate / 1e6).toFixed(1)} Mb/s`;
+    return `<button class="li ${i === player.qSel ? 'sel' : ''} ${lv === player.pick ? 'cur' : ''}" data-q="${i}"><span class="t">${esc(name)}${lv === player.pick ? ' ✓' : ''}</span><span class="n" style="margin-inline-start:auto;width:auto">${rate}</span></button>`;
+  }).join('');
+}
+function pickQuality(i) {
+  const lv = player.qOpts[i]; if (lv == null || !player.hls) return;
+  player.pick = lv; player.hls.currentLevel = lv; // -1 = automatic
+  toggleQuality(false);
 }
 function toggleFs() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -661,9 +896,18 @@ document.addEventListener('keydown', e => {
   const back = BACK_KEYS.includes(k) || e.keyCode === 461 || e.keyCode === 10009;
   if (player.open) {
     if (video.muted && player.status === 'playing') video.muted = false;
-    const listOpen = !$('#plist').hidden;
+    const listOpen = !$('#plist').hidden, qOpen = !$('#pq').hidden;
+    const rtl = document.documentElement.dir === 'rtl', listKey = rtl ? 'ArrowRight' : 'ArrowLeft', qKey = rtl ? 'ArrowLeft' : 'ArrowRight';
     if (/^[0-9]$/.test(k)) { numberKey(k); e.preventDefault(); return; }
-    if (back) { if (listOpen) toggleList(false); else closePlayer(); e.preventDefault(); return; }
+    if (back) { if (listOpen) toggleList(false); else if (qOpen) toggleQuality(false); else closePlayer(); e.preventDefault(); return; }
+    if (qOpen) {
+      const n = player.qOpts.length;
+      if (k === 'ArrowUp' || k === 'ArrowDown') { player.qSel = (player.qSel + (k === 'ArrowUp' ? -1 : 1) + n) % n; renderQuality(); }
+      else if (k === 'Enter') pickQuality(player.qSel);
+      else if (k === 'ArrowRight' || k === 'ArrowLeft') toggleQuality(false);
+      else return;
+      e.preventDefault(); return;
+    }
     if (listOpen) {
       if (k === 'ArrowUp') moveListSel(-1); else if (k === 'ArrowDown') moveListSel(1);
       else if (k === 'Enter') { const c = player.list[player.listSel]; if (c) play(c, player.list); }
@@ -671,9 +915,10 @@ document.addEventListener('keydown', e => {
       else return;
       e.preventDefault(); return;
     }
-    if (k === 'ArrowUp') zap(-1); else if (k === 'ArrowDown') zap(1);
-    else if (k === 'ArrowLeft' || k === 'Enter' || k === 'ContextMenu') toggleList(true);
-    else if (k === 'ArrowRight' || k === 'i') showInfo();
+    if (k === 'ArrowUp') zap(S.invert ? 1 : -1); else if (k === 'ArrowDown') zap(S.invert ? -1 : 1);
+    else if (k === listKey || k === 'Enter' || k === 'ContextMenu') toggleList(true);
+    else if (k === qKey) toggleQuality(true);
+    else if (k === 'i') showInfo();
     else if (k === 's' || k === 'S' || k === '*') toggleFav(player.ch);
     else if (k === 'f' || k === 'F') toggleFs();
     else if (k === 'm' || k === 'M') { video.muted = !video.muted; }
@@ -700,9 +945,10 @@ document.addEventListener('click', e => {
   if (b.dataset.go) { go(b.dataset.go); return; }
   if (b.dataset.l != null) { const c = chOf(b); if (c) play(c, lists[+b.dataset.l]); return; }
   if (b.dataset.li != null) { play(player.list[+b.dataset.li], player.list); return; }
+  if (b.dataset.q != null) { pickQuality(+b.dataset.q); return; }
   if (b.dataset.p) {
     const p = b.dataset.p;
-    if (p === 'close') closePlayer(); else if (p === 'fav') toggleFav(player.ch); else if (p === 'fs') toggleFs(); else if (p === 'list') toggleList();
+    if (p === 'close') closePlayer(); else if (p === 'fav') toggleFav(player.ch); else if (p === 'fs') toggleFs(); else if (p === 'list') toggleList(); else if (p === 'q') toggleQuality();
     return;
   }
   if (b.dataset.act) settingsAction(b.dataset.act);
@@ -724,24 +970,101 @@ window.addEventListener('popstate', () => { if (player.open) closePlayer(true); 
 window.addEventListener('hashchange', () => { depth = Math.max(0, depth + (history.state && history.state.d < depth ? -1 : 1)); history.replaceState({ d: depth }, ''); route(); });
 
 /* ---------- settings ---------- */
+let scan = null, sleepTimer = null;
+async function reloadLibrary(force = false) {
+  toast(t.loading, 60000);
+  const n = await loadLibrary(force);
+  toast(t.loaded(n));
+}
 async function settingsAction(a) {
-  const [k, v] = a.split(':');
+  const i = a.indexOf(':'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
+  if (k === 'noop') return;
   if (k === 'lang') { S.lang = v; save('lang'); applyLang(); route(); return; }
-  if (k === 'adult') { S.hideAdult = !S.hideAdult; save('hideAdult'); }
-  else if (k === 'numbers') { S.numbers = !S.numbers; save('numbers'); }
-  else if (k === 'clearRecent') { S.recent = []; save('recent'); toast(t.cleared); }
+  if (k === 'tog') {
+    S[v] = !S[v]; save(v);
+    if (v === 'freetv') await reloadLibrary();
+    applyPrefs();
+  } else if (k === 'cyc') {
+    const opts = CHOICES[v]; S[v] = opts[(opts.indexOf(S[v]) + 1) % opts.length];
+    if (v === 'sleep') setSleep(S.sleep); else save(v);
+    applyPrefs();
+  } else if (k === 'clearRecent') { S.recent = []; save('recent'); toast(t.cleared); }
   else if (k === 'clearFavs') { S.favs = []; save('favs'); toast(t.cleared); }
-  else if (k === 'alllangs' || k === 'chl') {
+  else if (k === 'restore') { S.broken = []; save('broken'); toast(t.restored); }
+  else if (k === 'refresh') await reloadLibrary(true);
+  else if (k === 'scan') { runScan(); return; }
+  else if (k === 'rmpl') {
+    const c = S.custom[+v]; if (!c || !confirm(t.confirmRemove(c.name))) return;
+    S.custom.splice(+v, 1); save('custom'); await reloadLibrary();
+  } else if (k === 'addpl') {
+    const url = $('#plurl').value.trim(), name = $('#plname').value.trim() || url.replace(/^https?:\/\//, '').split('/')[0];
+    if (!/^https?:\/\/\S+$/i.test(url)) { $('#plurl').focus(); return; }
+    if (S.custom.some(c => c.url === url)) { toast(t.playlistExists); return; }
+    toast(t.loading, 60000);
+    const ok = await fetch(url).then(r => r.ok && r.text()).then(txt => !!txt && txt.includes('#EXTINF')).catch(() => false);
+    if (!ok) { toast(t.playlistFail, 4000); return; }
+    S.custom.push({ name, url }); save('custom');
+    await loadLibrary(); toast(t.playlistAdded);
+  } else if (k === 'alllangs' || k === 'chl') {
     if (k === 'alllangs') S.langs = S.langs.length ? [] : ['Arabic', 'French', 'English'];
     else S.langs = S.langs.includes(v) ? S.langs.filter(x => x !== v) : [...S.langs, v];
     save('langs');
-    toast(t.loading, 60000);
-    const n = await loadLibrary();
-    toast(t.loaded(n));
+    await reloadLibrary();
   }
-  const focusedAct = document.activeElement?.dataset?.act;
+  refreshSettings(a);
+}
+/* redraw the settings page in place, keeping scroll position and focus */
+function refreshSettings(act) {
+  if (currentView !== 'settings') return;
+  const main = $('#main'), top = main.scrollTop;
+  const focusedAct = act || document.activeElement?.dataset?.act;
   route();
-  if (focusedAct) document.querySelector(`[data-act="${CSS.escape(focusedAct)}"]`)?.focus();
+  main.scrollTop = top;
+  if (focusedAct) document.querySelector(`[data-act="${CSS.escape(focusedAct)}"]`)?.focus({ preventScroll: true });
+}
+function setSleep(min) {
+  clearTimeout(sleepTimer); S.sleep = min;
+  if (!min) { toast(t.sleepOff); return; }
+  toast(t.sleepSet(min));
+  sleepTimer = setTimeout(() => { S.sleep = 0; closePlayer(); toast(t.sleepEnded, 8000); }, min * 60000);
+}
+/* Tests streams the way the player loads them: if the browser can't fetch it, it can't play it either. */
+async function probe(url) {
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 8000);
+  try { const r = await fetch(url, { signal: ac.signal, cache: 'no-store' }); const ok = r.ok; ac.abort(); return ok; }
+  catch { return false; } finally { clearTimeout(timer); }
+}
+async function runScan() {
+  if (scan) { scan.stop = true; return; }
+  const list = visible().slice();
+  scan = { done: 0, total: list.length, bad: 0, stop: false };
+  const paint = () => { const b = document.querySelector('[data-act="scan"] span'); if (b && scan) b.firstChild.textContent = t.scanStop(scan.done, scan.total, scan.bad); };
+  paint();
+  let next = 0;
+  const dead = [];
+  const worker = async () => {
+    while (!scan.stop && next < list.length) {
+      const c = list[next++];
+      if (!(await probe(c.url))) { scan.bad++; dead.push(c.key); }
+      scan.done++; if (scan.done % 5 === 0) paint();
+    }
+  };
+  await Promise.all(Array.from({ length: 24 }, worker));
+  const s = scan; scan = null;
+  for (const key of dead) if (!S.broken.includes(key)) S.broken.push(key);
+  save('broken');
+  toast(s.stop ? t.scanCancelled : t.scanDone(s.bad), 4000);
+  refreshSettings('scan');
+}
+const SIZES = { compact: 0.9, normal: 1, large: 1.15 }, CARDS = { small: '150px', medium: '176px', large: '215px' };
+function applyPrefs() {
+  const r = document.documentElement.style, [bg, surface, surfaceHi, accent] = THEMES[S.theme] || THEMES.khimya;
+  r.setProperty('--bg', bg); r.setProperty('--surface', surface); r.setProperty('--surface-hi', surfaceHi); r.setProperty('--accent', accent);
+  r.setProperty('--card-base', CARDS[S.cardSize] || CARDS.medium);
+  $('#app').style.zoom = SIZES[S.uiSize] || 1;
+  document.querySelector('meta[name=theme-color]').content = bg;
+  video.style.objectFit = { fit: 'contain', fill: 'fill', zoom: 'cover' }[S.scale] || 'contain';
+  const clock = $('#clock'); if (clock) clock.hidden = !S.clock;
 }
 
 /* ---------- misc ---------- */
@@ -760,19 +1083,26 @@ function applyLang() {
 function tickClock() {
   let el = $('#clock');
   if (!el) { el = document.createElement('div'); el.id = 'clock'; document.body.appendChild(el); }
+  el.hidden = !S.clock;
   el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
 (async function start() {
   history.replaceState({ d: 0 }, '');
   applyLang();
+  applyPrefs();
+  const t0 = Date.now();
+  if (S.splash === 'off') $('#splash').remove(); else if (S.splash === 'full') $('#splash').classList.add('full');
   tickClock(); setInterval(tickClock, 15000);
   try { await loadLibrary(); } catch (e) { console.error(e); }
   if (!S.country || !ALL.some(c => c.country === S.country)) {
     const counts = {}; for (const c of keysToChannels(S.recent)) if (c.country) counts[c.country] = (counts[c.country] || 0) + 1;
     S.country = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || (ALL.some(c => c.country === S.country) ? S.country : '');
   }
+  if (!location.hash && (S.start === 'favs' || S.start === 'all')) history.replaceState({ d: 0 }, '', '#/' + S.start);
   route();
-  $('#splash').classList.add('out');
-  setTimeout(() => $('#splash').remove(), 500);
+  const last = S.start === 'last' && BY_KEY.get(S.recent[0]);
+  if (last) play(last, keysToChannels(S.recent));
+  const splash = $('#splash');
+  if (splash) setTimeout(() => { splash.classList.add('out'); setTimeout(() => splash.remove(), 500); }, Math.max(0, (S.splash === 'full' ? 1800 : 0) - (Date.now() - t0)));
 })();
